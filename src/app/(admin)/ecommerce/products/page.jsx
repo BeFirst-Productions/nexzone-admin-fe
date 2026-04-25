@@ -1,10 +1,10 @@
-import { Button, Card, CardBody, Col, Row } from "react-bootstrap";
+import { Button, Card, CardBody, Col, Row, Form } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import PageBreadcrumb from "@/components/layout/PageBreadcrumb";
 import PageMetaData from "@/components/PageTitle";
 import IconifyIcon from "@/components/wrappers/IconifyIcon";
-import { deleteProduct, getProducts } from "@/api/apis";
+import { deleteProduct, getCategories, getProducts } from "@/api/apis";
 import DeleteConfrimModal from "../../Common/DeleteConfrimModal";
 import { toast } from "react-toastify";
 
@@ -108,10 +108,36 @@ const Products = () => {
   const [deleteModal, setDeleteModal] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+const [categories, setCategories] = useState([]); // Dynamic list from API
 
+  // Function to transform your flat API data into Parent-Child structure
+  const fetchCategories = async () => {
+    try {
+      const response = await getCategories(); // Make sure this API call is imported
+      const rawData = response.data || [];
+      
+      // Separate parents (null) from children (not null)
+      const mainCategories = rawData.filter(cat => cat.parent === null);
+      const subCategories = rawData.filter(cat => cat.parent !== null);
+
+      // Link children to their parents
+      const structured = mainCategories.map(parent => ({
+        ...parent,
+        children: subCategories.filter(child => child.parent._id === parent._id)
+      }));
+
+      setCategories(structured);
+    } catch (err) {
+      console.error("Error fetching categories:", err);
+    }
+  };
+
+  // Add this to your useEffect section to load categories once on mount
+  useEffect(() => {
+    fetchCategories();
+  }, []);
   const navigate = useNavigate();
 
-  const categories = ["all", "Freezone", "Mainland", "Offshore"];
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -186,16 +212,48 @@ const Products = () => {
       <PageMetaData title="Products List" />
 
       {/* Header Section */}
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <div>
-          <PageBreadcrumb subName="Ecommerce" title="Products" />
-          <p className="text-muted mb-0 fw-medium">Total Products: {totalCount}</p>
-        </div>
+     {/* Replace the old header/button area with this */}
+<div className="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <PageBreadcrumb subName="Ecommerce" title="Products" />
+    <p className="text-muted mb-0 fw-medium">Total Products: {totalCount}</p>
+  </div>
 
-        <Button variant="primary" size="sm" onClick={() => navigate("/product/add-product")}>
-          <IconifyIcon icon="bx:plus" className="me-1" /> Add Product
-        </Button>
-      </div>
+ <div className="d-flex gap-2 align-items-center">
+  {/* Add a descriptive label */}
+  <span className="text-muted fw-semibold d-none d-sm-inline">Filter By:</span>
+  
+  <div className="position-relative">
+    {/* I added a filter icon wrapper if you want to get fancy, 
+        but a simple Form.Select with a default label works best */}
+    <Form.Select 
+      className="w-auto border-primary-subtle" 
+      style={{ minWidth: '220px'}}
+      value={categoryFilter}
+      onChange={(e) => {
+        setCategoryFilter(e.target.value);
+        setPage(1);
+      }}
+    >
+      <option value="all">🔍 All Categories</option>
+      {categories.map((parent) => (
+        <optgroup key={parent._id} label={parent.name.toUpperCase()}>
+          <option value={parent._id}>All {parent.name}</option>
+          {parent.children.map((child) => (
+            <option key={child._id} value={child._id}>
+               ↳ {child.name}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </Form.Select>
+  </div>
+
+  <Button variant="primary" size="sm" onClick={() => navigate("/product/add-product")}>
+    <IconifyIcon icon="bx:plus" className="me-1" /> Add Product
+  </Button>
+</div>
+</div>
 
       {/* CATEGORY FILTER */}
       {/* CATEGORY FILTER - Commented out as requested
