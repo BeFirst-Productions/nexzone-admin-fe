@@ -138,7 +138,6 @@ const CategoriesListView = ({ categories, onCategoryUpdated, allCategories, isDr
                             <th>Name</th>
                             <th>Code</th>
                             <th>Parent Category</th>
-                            <th>Route Name</th>
                             <th>Created At</th>
                             <th>Action</th>
                         </tr>
@@ -148,7 +147,7 @@ const CategoriesListView = ({ categories, onCategoryUpdated, allCategories, isDr
                             return (
                                 <tbody>
                                     <tr>
-                                        <td colSpan={isDraggable ? "8" : "7"} className="text-center py-4">No categories found.</td>
+                                        <td colSpan={isDraggable ? "7" : "6"} className="text-center py-4">No categories found.</td>
                                     </tr>
                                 </tbody>
                             );
@@ -202,7 +201,6 @@ const CategoriesListView = ({ categories, onCategoryUpdated, allCategories, isDr
                                                     {category?.code ? <span className="badge bg-light text-dark">{category?.code}</span> : '---'}
                                                 </td>
                                                 <td>{category?.parent?.name || '---'}</td>
-                                                <td>{category?.slug}</td>
                                                 <td>{category?.createdAt ? new Date(category.createdAt).toLocaleDateString() : 'N/A'}</td>
                                                 <td>
                                                     <div className="d-flex gap-2">
@@ -235,7 +233,6 @@ const CategoriesListView = ({ categories, onCategoryUpdated, allCategories, isDr
                                         {category?.code ? <span className="badge bg-light text-dark">{category?.code}</span> : '---'}
                                     </td>
                                     <td>{category?.parent?.name || '---'}</td>
-                                    <td>{category?.slug}</td>
                                     <td>{category?.createdAt ? new Date(category.createdAt).toLocaleDateString() : 'N/A'}</td>
                                     <td>
                                         <div className="d-flex gap-2">
